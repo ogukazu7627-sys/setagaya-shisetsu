@@ -66,6 +66,7 @@ python3 -m http.server 5187 --directory site
 | `scripts/build.py` | 上を通して `site/data/index.json` と `site/data/f/<id>.json` を作り、検算する |
 | `scripts/check_*.py` | 評価・収支・苦情欄の読み取りを施設ごとに一覧する（開発用） |
 | `site/` | サイト本体。`index.html` `styles.css` `art.js`（絵）`lib.js`（部品）`app.js`（画面とルーター）。ビルド不要 |
+| `scripts/brand.py`・`scripts/brand/og.html` | OGP画像・favicon・ホーム画面用アイコンを作る（下記） |
 
 ## データを作り直す
 
@@ -83,6 +84,28 @@ python3 scripts/build.py --report
 
 `build.py` の最後に「検算で合わなかったもの 3 件」と出れば正常です（内訳は下）。数が変わったら、原本のページを
 `bin/pdfchars --png <pdf> <ページ> out.png` で画像にして見くらべてください。
+
+## OGP画像・favicon・ホーム画面のアイコン
+
+| ファイル（`site/` の下） | 用途 |
+| --- | --- |
+| `ogp.png`（1200×630） | SNSやチャットで共有したときのカード。`index.html` の `og:image` |
+| `favicon.svg`・`favicon.ico`（16・32・48） | ブラウザのタブ |
+| `apple-touch-icon.png`（180） | iPhone・iPad で「ホーム画面に追加」したときのアイコン |
+| `icons/icon-192.png`・`icon-512.png`・`icon-maskable-512.png` | Android・パソコンでインストールしたときのアイコン（`manifest.webmanifest` から参照）。maskable は丸や角丸に切りぬかれても絵が欠けないもの |
+| `manifest.webmanifest` | アプリの名前・色・アイコンの一覧 |
+
+絵は、ロゴの家のマークと、トップの通りの絵（`site/art.js`）から作っています。作り直すには:
+
+```bash
+python3 scripts/brand.py
+```
+
+- 手元の Google Chrome を画面なしで動かして PNG にします（場所がちがうときは環境変数 `CHROME`）。OGP画像の文字は Web フォントを読み込むので、ネット接続が要ります。
+- OGP画像の文言と並びは `scripts/brand/og.html`、アイコンの形と色は `scripts/brand.py` の `icon_svg`。色はライトの色で固定しています。
+- OGP のタグは `index.html` に1組だけです。ページの切りかえは `#/…` で行うため、施設ごとのカードは出せません（どのページを共有しても同じカードになります）。
+- オフラインで動かすためのサービスワーカーは入れていません（データを更新したときに古い内容が残らないようにするため）。
+- 画像を変えたあと、SNS側に古いカードが残ることがあります。X・Facebook・LINE などは各社の確認ツールで再取得できます。
 
 ## 読み取りの方針
 
