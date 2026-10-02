@@ -29,7 +29,8 @@ python3 -m http.server 5187 --directory site
 
 - 2026-10-03に既存のローカルサイトから公開用に分離したリポジトリ。元の作業フォルダの変更は自動同期されないため、更新対象を確認して反映する。
 - Vercel の設定は `vercel.json`。Framework は Other、インストールとビルドは不要、Output Directory は `site`。
-- GitHub の `main` を本番公開ブランチとして使う。GitHub連携後は push するとVercelが自動で公開を更新する。
+- GitHub の `main` を本番公開ブランチとして使う。Vercel の GitHub App にこのリポジトリのアクセスを許可しており、push すると自動で公開を更新する。
+- 独自ドメインは Cloudflare の `shisetsu` CNAME を `5a4f8a75b11165c8.vercel-dns-016.com` に向け、プロキシは DNS のみに設定する。接続先を変更するときは Vercel の Domains 画面で推奨値を再確認する。
 - コミット作成者には GitHub アカウントに登録されたメールアドレスを使う。パソコンが自動生成した `.local` のアドレスではVercelがデプロイを停止する。
 - 原本PDF・修正したPDF・抽出中間ファイル・実行バイナリ・認証情報はGitHubにも配信先にも含めない。公開画面の原本リンクは世田谷区の公式PDFを参照する。
 - データ更新時は下記の検算と原本の確認を行い、生成済みの `site/data/` をコミットする。報告件数の定義、集計対象外の説明、原本の不一致の注記を維持する。
