@@ -1,0 +1,14 @@
+.vercel/
+.build/
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
+*.pyc
+bin/
+data/raw/
+data/fixed/
+data/chars/
+.vercel
+.env*

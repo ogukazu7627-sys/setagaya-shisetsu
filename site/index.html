@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>せたがや しせつ図鑑 — 指定管理施設の事業報告を、施設ごとに</title>
+<meta name="description" content="世田谷区が公表している「指定管理施設事業報告」（令和5〜7年度）を、施設ごとに読みやすくまとめた非公式のサイトです。だれが運営しているか、区がどう評価しているか、寄せられた声にどうこたえたかがわかります。">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://shisetsu.civictech-setagaya.org/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#app">本文へスキップ</a>
+
+<div class="rail" aria-hidden="true">
+  <span class="rail-small">SETAGAYA</span>
+  <span class="rail-title">せたがや しせつ図鑑</span>
+  <span class="rail-year" id="railYear"></span>
+</div>
+
+<header class="site-header">
+  <a class="brand" href="#/" aria-label="せたがや しせつ図鑑 ホーム">
+    <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M5 20 22 7l17 13v17H5z" class="f-yellow s-ink"/>
+      <path d="M2 21 22 6l20 15" class="s-ink" fill="none"/>
+      <rect x="17" y="25" width="10" height="12" rx="1.5" class="f-paper s-ink"/>
+      <circle cx="22" cy="17.5" r="3" class="f-red s-ink"/>
+    </svg>
+    <span class="brand-text"><span class="brand-small">せたがや</span><span class="brand-main">しせつ図鑑</span></span>
+  </a>
+  <nav class="year-switch" id="yearSwitch" aria-label="年度の切りかえ"></nav>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="siteNav">メニュー</button>
+  <nav class="site-nav" id="siteNav" aria-label="メインメニュー">
+    <a href="#/" data-nav="home">ホーム</a>
+    <a href="#/find" data-nav="find">施設をさがす</a>
+    <a href="#/op" data-nav="op">運営者</a>
+    <a href="#/all" data-nav="all">全体を見る</a>
+    <a href="#/about" data-nav="about">このサイトについて</a>
+  </nav>
+</header>
+
+<main id="app" tabindex="-1">
+  <p class="loading">データを読み込んでいます…</p>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-in">
+    <p class="footer-lead">このサイトは、世田谷区が公表している「<a href="https://www.city.setagaya.lg.jp/02005/9241.html" target="_blank" rel="noopener">指定管理施設事業報告</a>」をもとに作った、区とは関係のない非公式のサイトです。</p>
+    <p>数字と文章は報告書に書かれているとおりに写しています。正確な内容は、各ページからリンクしている報告書（PDF）でご確認ください。</p>
+    <p class="footer-links"><a href="#/about" data-about>このサイトについて・データの作り方</a></p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="art.js"></script>
+<script src="lib.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
