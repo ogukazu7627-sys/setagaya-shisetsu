@@ -1,0 +1,33 @@
+{
+  "name": "せたがや しせつ図鑑",
+  "short_name": "しせつ図鑑",
+  "description": "世田谷区の「指定管理施設事業報告」（令和5〜7年度）を、施設ごとに読みやすくまとめた非公式のサイトです。",
+  "lang": "ja",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3eee3",
+  "theme_color": "#f3eee3",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

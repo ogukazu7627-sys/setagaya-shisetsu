@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>OGP画像のもと（1200×630）。scripts/brand.py がこのページを撮って site/ogp.png にする</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="../../site/styles.css">
+<style>
+  /* 色はライトで固定する（パソコンがダーク設定でも同じ画像になるように） */
+  html:root {
+    --paper: #f3eee3; --paper-2: #fffdf8; --paper-3: #e9e2d3; --ink: #1d1b19; --ink-2: #4b463f; --muted: #7d766b;
+    --rule: #1d1b19; --hair: #d8cfbd; --sky: #cfe6f2; --ground: #e4dcc9; --skin: #fbe3c8; --c-welfare-soft: #cfeedd;
+    --shadow: 4px 4px 0 #1d1b19;
+  }
+  * { animation: none !important; }
+  html, body { margin: 0; padding: 0 !important; width: 1200px; height: 630px; overflow: hidden; background: var(--sky); color: var(--ink); }
+  .og { position: relative; width: 1200px; height: 630px; box-sizing: border-box; padding: 44px 64px 0; }
+  .og-top { display: flex; align-items: center; gap: 16px; }
+  .og-top svg { width: 64px; height: 64px; flex: none; }
+  .og-name { font-family: var(--font-round); font-weight: 900; font-size: 38px; letter-spacing: .06em; line-height: 1; }
+  .og-name small { display: block; font-size: 17px; letter-spacing: .3em; margin-bottom: 7px; }
+  .og-pill { margin-left: auto; font-family: var(--font-round); font-weight: 700; font-size: 22px; border: 3px solid var(--rule); border-radius: 99px; padding: 6px 22px; background: var(--paper-2); box-shadow: var(--shadow); }
+  .og h1 { font-family: var(--font-round); font-weight: 900; font-size: 86px; line-height: 1.2; letter-spacing: .02em; margin: 26px 0 16px; }
+  .og h1 .mark { background: linear-gradient(transparent 62%, var(--yellow) 62%); }
+  .og-lead { font-family: var(--font-round); font-weight: 700; font-size: 27px; line-height: 1.4; margin: 0; white-space: nowrap; }
+  .og-art { position: absolute; left: 0; right: 0; bottom: 0; }
+  .og-art svg { display: block; width: 1200px; height: 196px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="og">
+  <div class="og-top">
+    <svg viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M5 20 22 7l17 13v17H5z" class="f-yellow s-ink"/>
+      <path d="M2 21 22 6l20 15" class="s-ink" fill="none"/>
+      <rect x="17" y="25" width="10" height="12" rx="1.5" class="f-paper s-ink"/>
+      <circle cx="22" cy="17.5" r="3" class="f-red s-ink"/>
+    </svg>
+    <div class="og-name"><small>せたがや</small>しせつ図鑑</div>
+    <span class="og-pill">区とは関係のない非公式サイト</span>
+  </div>
+  <h1>いつもの施設、<br><span class="mark">だれが</span>、<span class="mark">どう</span>運営してる？</h1>
+  <p class="og-lead">世田谷区の指定管理施設事業報告（令和5〜7年度）を、施設ごとに読みやすく。</p>
+  <div class="og-art" id="art"></div>
+</div>
+<script src="../../site/art.js"></script>
+<script>
+  // トップの通りの絵の、建物と地面のところだけを使う（雲のある上の部分は切る）
+  document.getElementById('art').innerHTML = window.Art.hero().replace('viewBox="0 0 1200 360"', 'viewBox="0 164 1200 196"');
+</script>
+</body>
+</html>
