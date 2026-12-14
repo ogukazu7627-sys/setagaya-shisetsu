@@ -367,6 +367,27 @@ def main():
                 if not c["ok"]:
                     check_rows.append({"id": entry["id"], "name": entry["name"], "year": int(y), "kind": "money", **c})
 
+    # その後の指定管理者（区のオープンデータ「指定管理者制度導入施設一覧」）。報告書とは別の資料なので、別の欄に入れる
+    opendata = None
+    od_path = os.path.join(ROOT, "data", "opendata", "r8-operators.json")
+    if os.path.exists(od_path):
+        od = json.load(open(od_path, encoding="utf-8"))
+        rows = {}
+        for r in od["rows"]:
+            if r["id"]:
+                rows.setdefault(r["id"], []).append({"name": r["name"], "op": norm_operator(r["op"]), "from": r["from"], "to": r["to"]})
+        for f in facilities:
+            if f["id"] in rows:
+                # 同じ団体・同じ期間の行（区営住宅の4行など）は1つにまとめる
+                seen, uniq = set(), []
+                for x in rows[f["id"]]:
+                    k = (x["op"], x["from"], x["to"])
+                    if k not in seen:
+                        seen.add(k)
+                        uniq.append(x)
+                f["now"] = uniq
+        opendata = dict(od["source"], missing=[m for m in od["missing"] if m in by_id])
+
     # トップに出す「声とこたえ」の例（1施設1つまで、長すぎないもの。原本の並び順で先頭から）
     picks = {}
     for entry in reg["facilities"]:
@@ -391,12 +412,31 @@ def main():
         "facilities": facilities,
         "picks": picks,
         "lists": lists,
+        "opendata": opendata,
         "checks": {"reports": sum(counts.values()), "eval": n_eval, "money": n_money, "ng": check_rows,
                    "glyph_fix": {"cmaps": len(fix["cmaps"]), "entries": sum(c["fixed"] for c in fix["cmaps"]),
                                  "pairs": fix["pairs"], "by_rule": fix["by_rule"]}},
     }
     with open(os.path.join(SITE, "index.json"), "w", encoding="utf-8") as fp:
         json.dump(index, fp, ensure_ascii=False, separators=(",", ":"))
+    if opendata and verbose:
+        last = str(max(report.YEARS.values()))
+        later, other = [], []
+        for f in facilities:
+            s = f["years"].get(last)
+            if not s or "now" not in f:
+                continue
+            for x in f["now"]:
+                if s.get("period") and x["from"] > s["period"][1]:
+                    later.append(f"{f['name']}（{'同じ団体' if x['op'] == s['op'] else x['op']}）")
+                elif x["op"] != s["op"]:
+                    other.append(f"{f['name']}: 報告 {s['op']} ／ 一覧 {x['op']}")
+        print(f"区の施設一覧（{opendata['asof']} 現在）: 報告のあとに次の期間が始まった施設 {len(later)}")
+        for t in later:
+            print("   ", t)
+        print(f"   報告と運営者がちがう行 {len(other)}、一覧に見当たらない施設 {len(opendata['missing'])} {opendata['missing']}")
+        for t in other:
+            print("   ", t)
 
     print(f"報告 {sum(counts.values())} 件（" + "、".join(f"{report.WAREKI[k]} {counts[k]}件" for k in YEAR_KEYS) + f"）、施設 {len(facilities)}")
     print(f"評価を読めた報告 {n_eval} 件、収支を読めた報告 {n_money} 件")

@@ -606,3 +606,122 @@ dl.mini .sub dd { font-size: 1.02rem; }
 .panel .trend thead th, .panel .trend td.num { white-space: nowrap; }
 .panel .trend th[scope="row"] { width: auto; }
 @media (max-width: 560px) { .panel .trend th, .panel .trend td { padding: 8px 3px; font-size: .86rem; } }
+
+/* ---------- オープニング（約5秒）。出すかどうかは opening.js が html に付ける .opening で決まる。
+   時間の割りふり: 題 0.15秒 → 種類の絵 0.35秒〜 → 1つめ 0.7秒 → 2つめ 1.9秒 → 3つめ 3.1秒 → 4.5秒で上へ引きあげる */
+.opening-screen { display: none; }
+html.opening, html.opening body { overflow: hidden; }
+html.opening .opening-screen {
+  display: flex; align-items: center; justify-content: center; position: fixed; inset: 0; z-index: 200;
+  background: var(--sky); color: var(--ink); border-bottom: 2.5px solid var(--rule); overflow: hidden;
+  overscroll-behavior: contain; touch-action: none; transition: transform .55s cubic-bezier(.7, 0, .3, 1);
+}
+html.opening-leave .opening-screen { transform: translateY(-100%); }
+.op-in { width: 100%; max-width: 1040px; padding: 20px clamp(16px, 4vw, 40px); display: flex; flex-direction: column; gap: clamp(12px, 2.4vh, 24px); }
+.op-brand { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-round); font-weight: 900; font-size: 1rem; letter-spacing: .06em; animation: op-up .5s ease-out .05s both; }
+.op-brand svg { width: 34px; height: 34px; flex: none; }
+.op-title { margin: 0; font-family: var(--font-round); font-weight: 900; font-size: clamp(1.25rem, 6.4vw, 3rem); line-height: 1.3; letter-spacing: .02em; animation: op-up .55s ease-out .15s both; }
+.op-title span { background: linear-gradient(transparent 62%, var(--yellow) 62%); }
+.op-kinds { display: flex; gap: clamp(4px, 1.2vw, 14px); min-height: 56px; }
+.op-kinds span { display: block; animation: op-hop .5s cubic-bezier(.2, .9, .3, 1.4) calc(.35s + var(--i) * 60ms) both; }
+.op-kinds svg { display: block; width: clamp(34px, 6vw, 56px); height: auto; }
+.op-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.op-step {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--paper-2); border: 2.5px solid var(--rule);
+  border-radius: var(--radius); box-shadow: var(--shadow); animation: op-pop .5s cubic-bezier(.2, .9, .3, 1.3) both;
+}
+.op-step.s1 { animation-delay: .7s; } .op-step.s2 { animation-delay: 1.9s; } .op-step.s3 { animation-delay: 3.1s; }
+.op-head { display: flex; align-items: center; gap: 10px; }
+.op-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #1d1b19; color: #f6c544; border: 2px solid var(--rule); font-family: var(--font-num); font-weight: 700; font-size: 1.1rem; display: grid; place-items: center; line-height: 1; }
+.op-head strong, .op-head small { word-break: keep-all; overflow-wrap: anywhere; }   /* 折り返すのは <wbr> のところだけ */
+.op-head strong { display: block; font-family: var(--font-round); font-weight: 900; font-size: 1.12rem; line-height: 1.35; }
+.op-head small { display: block; font-size: .8rem; font-weight: 700; color: var(--ink-2); line-height: 1.4; font-family: var(--font-round); }
+.op-demo { display: flex; flex-direction: column; gap: 8px; min-height: 104px; justify-content: center; font-family: var(--font-round); font-weight: 700; font-size: .8rem; }
+.op-face { flex: none; width: 38px; height: 38px; display: block; }
+.op-face svg { width: 100%; height: 100%; display: block; }
+.op-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.op-lines i, .op-say i { display: block; height: 9px; width: var(--w, 100%); border-radius: 5px; background: var(--ink-2); transform-origin: left; animation: op-grow .5s cubic-bezier(.2, .8, .2, 1) both; }
+.op-lines i.thin { background: var(--hair); }
+/* 1. だれが運営？ */
+.op-who { display: flex; align-items: center; gap: 10px; animation: op-fade .3s ease-out .95s both; }
+.op-who .op-lines i { animation-delay: 1s; } .op-who .op-lines i.thin { animation-delay: 1.1s; }
+.op-term { display: flex; gap: 3px; }
+.op-term i { flex: 1; height: 14px; border: 2px solid var(--rule); border-radius: 4px; background: var(--ink-2); animation: op-fade .25s ease-out both; }
+.op-term i:nth-child(1) { animation-delay: 1.2s; } .op-term i:nth-child(2) { animation-delay: 1.28s; } .op-term i:nth-child(3) { animation-delay: 1.36s; }
+.op-term i:nth-child(4) { animation-delay: 1.44s; } .op-term i:nth-child(5) { animation-delay: 1.52s; }
+.op-term i.now ~ i { background: var(--paper-3); }
+.op-term i.now { background: var(--paper-3); animation: op-fade .25s ease-out 1.36s both, op-now .35s ease-out 1.6s forwards; }
+.op-cap { display: flex; justify-content: space-between; color: var(--ink-2); font-size: .74rem; animation: op-fade .3s ease-out 1.6s both; }
+.op-cap span:last-child { margin-right: 22%; color: var(--ink); }
+/* 2. 区の評価は？ */
+.op-grades { display: flex; gap: 8px; }
+.op-grades .stamp { animation: op-thump .4s cubic-bezier(.2, .9, .3, 1.4) both; }
+.op-grades .stamp:nth-child(1) { animation-delay: 2.1s; } .op-grades .stamp:nth-child(2) { animation-delay: 2.22s; }
+.op-grades .stamp:nth-child(3) { animation-delay: 2.34s; } .op-grades .stamp:nth-child(4) { animation-delay: 2.46s; }
+.op-note { display: flex; align-items: center; gap: 10px; animation: op-fade .3s ease-out 2.65s both; }
+.op-note b { flex: none; font-size: .74rem; border: 2px solid var(--rule); border-radius: 99px; padding: 0 9px; background: var(--paper); }
+.op-note i { animation-delay: 2.7s; } .op-note i + i { animation-delay: 2.8s; }
+/* 3. 声に、どうこたえた？ */
+.op-say { display: flex; align-items: center; gap: 8px; }
+.op-say p { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 8px; border: 2px solid var(--rule); border-radius: 14px; padding: 6px 10px; background: var(--paper); line-height: 1.4; }
+.op-say b { flex: none; font-size: .78rem; }
+.op-say.q { animation: op-from-l .4s cubic-bezier(.2, .9, .3, 1.2) 3.3s both; }
+.op-say.a { animation: op-from-r .4s cubic-bezier(.2, .9, .3, 1.2) 3.7s both; }
+.op-say.a p { background: var(--yellow); color: #1d1b19; }
+.op-say.a i { background: #1d1b19; }
+.op-say.q i { animation-delay: 3.45s; } .op-say.a i { animation-delay: 3.85s; }
+.op-foot { display: flex; align-items: center; gap: 16px; animation: op-fade .4s ease-out .3s both; }
+.op-progress { flex: 1; height: 6px; border-radius: 3px; border: 1.5px solid var(--rule); background: var(--paper-2); overflow: hidden; }
+.op-progress i { display: block; height: 100%; background: var(--ink); transform-origin: left; animation: op-grow 4.5s linear both; }
+.op-skip { flex: none; min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--ink); font: inherit; font-family: var(--font-round); font-weight: 900; font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@keyframes op-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes op-pop { from { opacity: 0; transform: translateY(18px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes op-hop { from { opacity: 0; transform: translateY(16px) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes op-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes op-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes op-now { to { background: var(--yellow); } }
+@keyframes op-thump { from { opacity: 0; transform: scale(1.7) rotate(-14deg); } to { opacity: 1; transform: none; } }
+@keyframes op-from-l { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+@keyframes op-from-r { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+/* せまい画面では、3つを縦にならべ、1つを「見出し｜絵」の横ならびにする */
+@media (max-width: 720px) {
+  .op-in { gap: 12px; }
+  .op-kinds { min-height: 36px; }
+  .op-steps { grid-template-columns: 1fr; gap: 10px; }
+  .op-step { flex-direction: row; align-items: center; gap: 12px; padding: 10px 12px; }
+  .op-head { flex: 0 0 48%; align-items: flex-start; gap: 8px; }
+  .op-n { width: 24px; height: 24px; font-size: .95rem; }
+  .op-head strong { font-size: min(.95rem, 3.9vw); }
+  .op-head small { font-size: .72rem; }
+  .op-demo { flex: 1; min-width: 0; min-height: 76px; gap: 6px; font-size: .72rem; }
+  .op-face { width: 30px; height: 30px; }
+  .op-grades { gap: 5px; }
+  .op-grades .stamp.sm { width: 30px; height: 30px; font-size: 1.05rem; }
+  .op-note b { display: none; }
+  .op-say p { padding: 4px 8px; }
+}
+@media (max-height: 600px) { .op-brand, .op-kinds { display: none; } .op-demo { min-height: 0; } }
+/* 横向きのスマホなど、とくに低い画面 */
+@media (max-height: 440px) {
+  .op-in { padding: 8px clamp(16px, 4vw, 40px); gap: 8px; }
+  .op-title { font-size: 1.3rem; }
+  .op-step { padding: 8px 12px; gap: 6px; }
+  .op-head strong { font-size: 1rem; }
+  .op-skip { min-height: 32px; }
+}
+/* 横向きのスマホでは、せまくても3つを横にならべる（縦に積むと画面からはみ出すため） */
+@media (max-height: 440px) and (min-width: 540px) and (max-width: 720px) {
+  .op-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .op-step { flex-direction: column; align-items: stretch; }
+  .op-head { flex: none; }
+  .op-head strong { font-size: .92rem; }
+  .op-head small { display: none; }
+}
+@media print { .opening-screen { display: none !important; } }
+
+/* 報告のあと（区の施設一覧）で分かること */
+.after-note, .gl .after-note { margin: 10px 0 0; padding: 8px 10px; border: 2px dashed var(--rule); border-radius: 12px; background: var(--paper); font-size: .82rem; line-height: 1.6; }
+.after-note b { font-family: var(--font-round); font-weight: 900; margin-right: 6px; }
+.after-note .small { color: var(--ink-2); }
+.after-mark { margin-left: 6px; font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.after-mark.other { color: var(--ink); background: var(--yellow); color: #1d1b19; border-radius: 99px; padding: 0 6px; }

@@ -126,6 +126,34 @@
     return `報告1件が1施設とはかぎりません。${big.length ? `${big.map((f) => `${f.name}（${Y(f, year).bundle.n}${Y(f, year).bundle.unit}）`).join('、')}は、まとめて1件の報告です。` : ''}${other ? `分館や分場をふくめて1件になっている報告が${other}件あります。` : ''}${part.length ? `${part.map((f) => f.name).join('、')}は、年度の途中からの実績です。` : ''}`;
   }
 
+  // 報告のあとの指定管理者（区のオープンデータ「指定管理者制度導入施設一覧」）。
+  // その年度の報告に書かれた指定期間が終わった翌日から始まる期間（すぐ次の期間）の行だけを返す。
+  // あいだに別の期間がはさまるもの（その期間は次の年度の報告にある）は出さない
+  const jaYM = (iso) => { const [y, m] = iso.split('-').map(Number); return `令和${y - 2018}年${m}月`; };
+  const odAsof = () => (state.ix.opendata.title.match(/（(.+現在)）/) || [])[1] || state.ix.opendata.asof;
+  const odLink = (label) => `<a href="${state.ix.opendata.url}" target="_blank" rel="noopener">${label || `区の施設一覧（${odAsof()}）`}</a>`;
+  function afterReport(f, year) {
+    const od = state.ix.opendata;
+    const s = Y(f, year);
+    if (!od || !s || !s.period) return null;
+    if (!f.now) return od.missing.includes(f.id) && s.period[1] < od.asof ? { missing: true } : null;
+    const end = new Date(s.period[1] + 'T00:00:00Z');
+    end.setUTCDate(end.getUTCDate() + 1);
+    const nextDay = end.toISOString().slice(0, 10);
+    const next = f.now.filter((x) => x.from === nextDay);
+    if (!next.length) return null;
+    return { rows: next, same: next.every((x) => x.op === s.op) };
+  }
+  function afterNote(f, year) {
+    const a = afterReport(f, year);
+    if (!a) return '';
+    const src = `<br><span class="small">出典：${odLink()}</span>`;
+    if (a.missing) return `<p class="after-note"><b>その後</b>${odLink()}には、この施設が載っていません。</p>`;
+    const span = (x) => `${jaYM(x.from)}〜${jaYM(x.to)}`;
+    if (a.same) return `<p class="after-note"><b>その後</b>次の期間（${a.rows.map(span).join('、')}）も、同じ団体が指定管理者です。${src}</p>`;
+    return `<p class="after-note"><b>その後</b>${a.rows.map((x) => `次の期間（${span(x)}）の指定管理者は「${esc(x.op)}」です。`).join('')}${src}</p>`;
+  }
+
   function gradeCounts(year) {
     const c = { S: 0, A: 0, B: 0, C: 0 };
     listed(year).forEach((f) => { const g = Y(f, year).grade; if (g) c[g]++; });
@@ -464,7 +492,7 @@
     const sum = Y(f, year) || {};
     const gap = gapNote(Object.assign({ grade: ev && ev.grade }, sum));
     const glance = `<div class="glance">
-      <div class="gl"><h3>だれが運営？</h3><div class="big">${esc(d.operator || '—')}</div><p><span class="tag">${esc(kind)}</span>${opChanged ? ` <span class="tag" style="background:var(--yellow);color:#1d1b19">この年度から</span>` : ''}</p>${termBar(d.period, year)}</div>
+      <div class="gl"><h3>だれが運営？</h3><div class="big">${esc(d.operator || '—')}</div><p><span class="tag">${esc(kind)}</span>${opChanged ? ` <span class="tag" style="background:var(--yellow);color:#1d1b19">この年度から</span>` : ''}</p>${termBar(d.period, year)}${afterNote(f, year)}</div>
       <div class="gl"><h3>区の評価は？</h3><div class="row">${stamp(ev && ev.grade, 'pop')}<div><div class="big">${ev && ev.grade ? esc(GRADE[ev.grade]) : '評価の記載なし'}</div>${p != null ? `<p><span class="num" style="font-size:1.2rem;color:var(--ink)">${ev.total}/${ev.max}</span>点（配点の${p}％）</p>` : ''}</div></div>${gap ? `<p class="gap-note">${esc(gap)}</p>` : ''}<a class="more" href="${flink(id, year)}" data-go="s-eval">くわしく ▸</a></div>
       <div class="gl"><h3>どんな声があった？</h3>${vcounts.length ? `<div class="vcount" style="margin:0">${vcounts.map(([k, n]) => `<div class="vc"><b>${n}<small>件</small></b><span>${esc(k)}</span></div>`).join('')}</div>${vo.computed ? '<p>報告書の内訳を足した件数です。</p>' : ''}` : '<p>件数の記載はありません（本文を見てください）。</p>'}<a class="more" href="${flink(id, year)}" data-go="s-voice">内容と対応 ▸</a></div>
       <div class="gl"><h3>お金は？</h3>${mo && (mo.income != null || mo.expense != null) ? `<dl class="mini">
@@ -684,13 +712,19 @@
       });
     });
     changes.sort((a, b) => a.y - b.y || a.f.no - b.f.no);
+    // 報告のあと（区の施設一覧）で、指定管理者の名前が変わったもの
+    const lastY = ys[ys.length - 1];
+    const later = state.ix.opendata ? state.ix.facilities.map((f) => ({ f, a: afterReport(f, lastY) }))
+      .filter(({ a }) => a && !a.missing && !a.same) : [];
     app.innerHTML = `<section class="sec"><div class="wrap">
       ${secHead('Operators', 'だれが運営している？', `<span class="pill">${wareki(year)}</span>`)}
       <p class="sec-lead">${wareki(year)}は、${map.size}の団体が、報告${listed(year).length}件ぶんの施設を運営していました。名前の書き方は、（株）を株式会社にするなど、そろえています。</p>
       <div class="two" style="margin-bottom:28px">
         <div class="panel"><h3>団体の種類</h3>${kindRows.map(([k, v]) => `<div class="hbar"><span><b>${esc(k)}</b>（${v.ops}団体）</span><span class="bar grow" style="width:${(v.fs / maxK) * 100}%"></span><span class="num">${v.fs}<small>件</small></span></div>`).join('')}
           <p class="small muted" style="margin:8px 0 0">団体の名前から分けたものです。数字は報告の件数です。</p></div>
-        <div class="panel"><h3>この3年で運営者が替わった施設</h3>${changes.length ? changes.map((c) => `<div class="termline"><b>${wareki(c.y)}から</b><div><a href="${flink(c.f.id, c.y)}"><b>${esc(c.f.name)}</b></a><br><span class="small">${esc(c.from)} → ${esc(c.to)}</span></div></div>`).join('') : '<p>ありません。</p>'}</div>
+        <div class="panel"><h3>運営者が替わった施設</h3>${changes.length ? changes.map((c) => `<div class="termline"><b>${wareki(c.y)}から</b><div><a href="${flink(c.f.id, c.y)}"><b>${esc(c.f.name)}</b></a><br><span class="small">${esc(c.from)} → ${esc(c.to)}</span></div></div>`).join('') : '<p>3年分の報告のなかでは、ありません。</p>'}
+          ${later.length ? `${later.map(({ f, a }) => `<div class="termline"><b>${jaYM(a.rows[0].from)}から</b><div><a href="${flink(f.id, lastY)}"><b>${esc(f.name)}</b></a><br><span class="small">${esc(Y(f, lastY).op)} → ${a.rows.map((x) => esc(x.op)).join('、')}</span></div></div>`).join('')}
+          <p class="small muted" style="margin:8px 0 0">${jaYM(later[0].a.rows[0].from)}からの分は、報告書ではなく${odLink()}によるものです。</p>` : ''}</div>
       </div>
       <div class="filters open-always"><div class="filters-in" style="border-top:0">
         <div class="row"><span>さがす</span><input type="search" id="opq" placeholder="団体の名前・施設の名前" aria-label="団体の名前や施設の名前でしぼる" autocomplete="off"></div>
@@ -855,7 +889,8 @@
     <section class="sec"><div class="wrap">
       ${secHead('Terms', '指定期間は、いつまで？')}
       <p class="sec-lead">指定管理者は、期間を決めて選ばれます（多くは5年間）。期間が終わる年度には、次の期間の運営者を選びなおします。${wareki(year)}の報告に書かれた期間を、終わる年度ごとに並べました。</p>
-      <div class="panel">${endRows.map(([e, list]) => `<div class="termline"><b>${wareki(e)}末<br><span class="small">（令和${e - 2017}年3月）</span></b><div class="op-fac">${list.map((f) => `<a href="${flink(f.id)}" style="padding-left:10px">${esc(f.name)}</a>`).join('')}</div></div>`).join('')}</div>
+      <div class="panel">${endRows.map(([e, list]) => `<div class="termline"><b>${wareki(e)}末<br><span class="small">（令和${e - 2017}年3月）</span></b><div class="op-fac">${list.map((f) => { const a = afterReport(f, year); return `<a href="${flink(f.id)}" style="padding-left:10px">${esc(f.name)}${a ? `<small class="after-mark${a.same ? '' : ' other'}">→ ${a.missing ? '一覧に載っていない' : a.same ? '同じ団体で次の期間へ' : '別の名前の団体へ'}</small>` : ''}</a>`; }).join('')}</div></div>`).join('')}
+        ${fs.some((f) => afterReport(f, year)) ? `<p class="small muted" style="margin:10px 0 0">「→」は、その後どうなったかです。${odLink()}で確かめました（報告書とは別の資料です）。</p>` : ''}</div>
     </div></section>`;
 
     // 点が重ならないように積む。しぼりこみで見えている点だけを数える
@@ -942,6 +977,7 @@
       <h2>もとにした資料</h2>
       <table><thead><tr><th>年度</th><th>報告の数</th><th>資料</th></tr></thead><tbody>
       ${state.ix.years.map((y) => `<tr><td>${y.wareki}</td><td>${y.count}件</td><td><a href="${y.pdf}" target="_blank" rel="noopener">${y.wareki}事業報告書（PDF）</a></td></tr>`).join('')}</tbody></table>
+      ${state.ix.opendata ? `<p>報告書のあとに始まった指定期間（施設ページの「その後」など）は、${esc(state.ix.opendata.publisher)}のオープンデータ「${odLink(esc(state.ix.opendata.title))}」（${esc(state.ix.opendata.license)}）をもとに作っています。施設の名前で報告と結びつけ、団体名の書き方をそろえました。${state.ix.opendata.missing.length ? `${state.ix.opendata.missing.map((id) => esc(state.byId[id].name)).join('、')}は、この一覧に見当たりませんでした。` : ''}</p>` : ''}
       <p>報告書は、区の「指定管理者制度運用に係るガイドライン」にもとづいて、指定管理者が区に出した事業報告を区が整理・評価して公表しているものです。1施設ごとに、施設の概要／業務実績・利用状況／収支／事業の実施状況／指定管理者による評価／所管課による評価、の6つの章があります。</p>
 
       <h2>データの作り方</h2>
