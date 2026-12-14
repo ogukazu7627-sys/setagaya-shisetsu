@@ -32,8 +32,53 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script src="opening.js"></script>
 </head>
 <body>
+<!-- オープニング（約5秒）。出すかどうかは opening.js が決める。出さないときは CSS で非表示のまま -->
+<div class="opening-screen" id="opening" role="region" aria-label="このサイトで見えること">
+  <div class="op-in">
+    <p class="op-brand">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M5 20 22 7l17 13v17H5z" class="f-yellow s-ink"/>
+        <path d="M2 21 22 6l20 15" class="s-ink" fill="none"/>
+        <rect x="17" y="25" width="10" height="12" rx="1.5" class="f-paper s-ink"/>
+        <circle cx="22" cy="17.5" r="3" class="f-red s-ink"/>
+      </svg>
+      せたがや しせつ図鑑
+    </p>
+    <p class="op-title">いつもの施設を<span>1つえらぶ</span>と、<br>こんなことが見えてきます。</p>
+    <div class="op-kinds" aria-hidden="true"></div>
+    <ol class="op-steps">
+      <li class="op-step s1">
+        <div class="op-head"><span class="op-n">1</span><div><strong>だれが運営？</strong><small>運営する団体と、<wbr>まかされた期間</small></div></div>
+        <div class="op-demo" aria-hidden="true">
+          <div class="op-who"><span class="op-face" data-face="staff"></span><div class="op-lines"><i style="--w:82%"></i><i class="thin" style="--w:48%"></i></div></div>
+          <div class="op-term"><i></i><i></i><i class="now"></i><i></i><i></i></div>
+          <div class="op-cap"><span>指定期間</span><span>いま、ここ</span></div>
+        </div>
+      </li>
+      <li class="op-step s2">
+        <div class="op-head"><span class="op-n">2</span><div><strong>区の評価は？</strong><small>4段階の評価と、<wbr>区のことば</small></div></div>
+        <div class="op-demo" aria-hidden="true">
+          <div class="op-grades"><span class="stamp sm S">S</span><span class="stamp sm A">A</span><span class="stamp sm B">B</span><span class="stamp sm C">C</span></div>
+          <div class="op-note"><b>区のことば</b><div class="op-lines"><i style="--w:100%"></i><i style="--w:70%"></i></div></div>
+        </div>
+      </li>
+      <li class="op-step s3">
+        <div class="op-head"><span class="op-n">3</span><div><strong>声に、<wbr>どうこたえた？</strong><small>寄せられた声と、<wbr>その対応</small></div></div>
+        <div class="op-demo" aria-hidden="true">
+          <div class="op-say q"><span class="op-face" data-face="user"></span><p><b>声</b><i style="--w:74%"></i></p></div>
+          <div class="op-say a"><p><b>こたえ</b><i style="--w:88%"></i></p><span class="op-face" data-face="staff"></span></div>
+        </div>
+      </li>
+    </ol>
+    <div class="op-foot">
+      <div class="op-progress" aria-hidden="true"><i></i></div>
+      <button type="button" class="op-skip">スキップ</button>
+    </div>
+  </div>
+</div>
 <a class="skip" href="#app">本文へスキップ</a>
 
 <div class="rail" aria-hidden="true">
