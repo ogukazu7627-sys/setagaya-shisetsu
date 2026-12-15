@@ -979,6 +979,7 @@
       ${state.ix.years.map((y) => `<tr><td>${y.wareki}</td><td>${y.count}件</td><td><a href="${y.pdf}" target="_blank" rel="noopener">${y.wareki}事業報告書（PDF）</a></td></tr>`).join('')}</tbody></table>
       ${state.ix.opendata ? `<p>報告書のあとに始まった指定期間（施設ページの「その後」など）は、${esc(state.ix.opendata.publisher)}のオープンデータ「${odLink(esc(state.ix.opendata.title))}」（${esc(state.ix.opendata.license)}）をもとに作っています。施設の名前で報告と結びつけ、団体名の書き方をそろえました。${state.ix.opendata.missing.length ? `${state.ix.opendata.missing.map((id) => esc(state.byId[id].name)).join('、')}は、この一覧に見当たりませんでした。` : ''}</p>` : ''}
       <p>報告書は、区の「指定管理者制度運用に係るガイドライン」にもとづいて、指定管理者が区に出した事業報告を区が整理・評価して公表しているものです。1施設ごとに、施設の概要／業務実績・利用状況／収支／事業の実施状況／指定管理者による評価／所管課による評価、の6つの章があります。</p>
+      <p>報告書の文章をそのまま載せることは、2026年12月に、事業報告の問い合わせ先である世田谷区 政策経営部 政策企画課へ問い合わせ、了承を得ています。区に確かめたのは載せてよいかどうかだけで、このサイトの読み取りや集計を区が確かめたわけではありません。</p>
 
       <h2>データの作り方</h2>
       <ul>
