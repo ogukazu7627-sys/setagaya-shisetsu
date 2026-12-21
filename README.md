@@ -9,7 +9,7 @@
 良し悪しの判定はこのサイトではせず、載せている評価はすべて区の所管課が報告書に書いたものです。
 
 - 公開URL: https://shisetsu.civictech-setagaya.org/
-- GitHub: https://github.com/ogukazu7627-sys/setagaya-shisetsu （非公開リポジトリ）
+- GitHub: https://github.com/ogukazu7627-sys/setagaya-shisetsu （公開リポジトリ。2026-12-22 に公開）
 - 配信: Vercel の独立プロジェクト `setagaya-shisetsu`。公開対象は `site/` のみ。世田谷みらい議会・政務活動費・契約サイトとは別に管理する。
 - 3年度で168件の報告（令和5年度 56、令和6年度 55、令和7年度 57）。台帳の項目は57。
 - 数える単位は「報告1件」＝報告書の「対象施設一覧」の1行。建物の数ではない。区営住宅（63施設）・自転車等駐車場（54か所）・
